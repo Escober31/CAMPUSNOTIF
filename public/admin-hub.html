@@ -140,6 +140,7 @@
   <script src="stores.js"></script>
   <script type="module">
     import { auth, db } from './firebase-config.js';
+    import { notifyStudentsByEmail } from './notify-students.js';
     import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
     import {
       collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp
@@ -828,10 +829,22 @@
           };
         }
 
+        const NOTIFY_COLLECTIONS = new Set([
+          'announcement_hub',
+          'event_hub',
+          'notification_hub',
+          'poll_hub',
+          'announcement_SS',
+          'event_SS',
+          'notification_SS'
+        ]);
+
+        let savedDocRef;
+        let collectionName;
         try {
-          const collectionName = aud ? aud.collection : HUB[kind].collection;
+          collectionName = aud ? aud.collection : HUB[kind].collection;
           console.info('Admin Hub: publishing to ' + collectionName, { ...payload, createdAt: '(server time)' });
-          await withTimeout(addDoc(collection(db, collectionName), payload), 15000);
+          savedDocRef = await withTimeout(addDoc(collection(db, collectionName), payload), 15000);
         } catch (err) {
           console.error(err);
           const denied = err && err.code === 'permission-denied';
@@ -839,6 +852,10 @@
             ? 'Firebase denied the request. Publish the new Firestore rules, then try again.'
             : 'Couldn’t send it' + (err && err.code ? ' (' + err.code + ')' : '') + ': ' + ((err && err.message) || 'see the browser console.'), 'error');
           return;
+        }
+
+        if (savedDocRef && savedDocRef.id && NOTIFY_COLLECTIONS.has(collectionName)) {
+          notifyStudentsByEmail(collectionName, savedDocRef.id).catch(() => {});
         }
 
         UI.toast(({ announcement: 'Announcement published!', event: 'Event created!', notification: 'Notification sent!', poll: 'Poll created!' }[kind]) + (aud && aud.sentTo ? ' Sent to ' + aud.sentTo + '.' : ''), 'success');
