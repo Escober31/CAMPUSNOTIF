@@ -273,6 +273,7 @@
               <button class="chess-mode-pill" data-mode="casual" onclick="setChessMode('casual')">🟡 Casual</button>
               <button class="chess-mode-pill" data-mode="advanced" onclick="setChessMode('advanced')">🟠 Advanced</button>
               <button class="chess-mode-pill" data-mode="pro" onclick="setChessMode('pro')">🔴 Pro</button>
+              <button class="chess-mode-pill" data-mode="multiplayer" onclick="ChessMP.start()">🌐 Multiplayer</button>
             </div>
             <button class="arena-skin-pill" id="chessSkinPill" onclick="DailyLoginUI.openLockerModal('chess')" title="Change Chess Board & Pieces Skin" style="margin-left:auto;">
               🎨 <span id="chessSkinPillLabel">Skin: Classic Slate</span> ▾
@@ -3482,5 +3483,6 @@
       }
     }
   </script>
+  <script src="chess-multiplayer.js"></script>
 </body>
 </html>
